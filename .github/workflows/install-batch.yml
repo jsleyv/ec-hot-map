@@ -1,0 +1,29 @@
+
+name: Install multi-city collector batch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Unpack batch over existing project files
+        run: |
+          test -f ec-hot-map-multicity-collector-batch.zip
+          mkdir -p /tmp/ec-hot-map-batch
+          unzip -q ec-hot-map-multicity-collector-batch.zip -d /tmp/ec-hot-map-batch
+          cp -a /tmp/ec-hot-map-batch/. .
+          rm ec-hot-map-multicity-collector-batch.zip
+      - name: Commit installed batch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Install multi-city collector foundation"
+          git push
