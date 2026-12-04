@@ -1,411 +1,271 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>EC Hot Map</title>
-
-    <link
-        rel="stylesheet"
-        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    />
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            background: #111827;
-            color: #f3f4f6;
-            font-family: Arial, sans-serif;
-        }
-
-        header {
-            padding: 16px;
-            background: #1f2937;
-            border-bottom: 1px solid #374151;
-        }
-
-        h1 {
-            margin: 0;
-            font-size: 22px;
-        }
-
-        header p {
-            margin: 5px 0 0;
-            color: #9ca3af;
-            font-size: 13px;
-        }
-
-        #map {
-            height: 55vh;
-            width: 100%;
-        }
-
-        .controls {
-            padding: 16px;
-            background: #1f2937;
-        }
-
-        .controls label {
-            display: block;
-            margin-bottom: 8px;
-        }
-
-        #timeline {
-            width: 100%;
-        }
-
-        .buttons {
-            display: flex;
-            gap: 10px;
-            margin-top: 12px;
-        }
-
-        button {
-            flex: 1;
-            padding: 12px;
-            background: #374151;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-        }
-
-        button:active {
-            background: #4b5563;
-        }
-
-        #timeDisplay {
-            font-size: 18px;
-            font-weight: bold;
-            color: #fbbf24;
-        }
-
-        #incidentCount {
-            margin-top: 12px;
-            color: #9ca3af;
-        }
-
-        .legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-top: 12px;
-            font-size: 13px;
-        }
-
-        .legend span {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            display: inline-block;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>EC Hot Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #111827; color: #f3f4f6; font-family: Arial, sans-serif; }
+    header { padding: 16px; background: #1f2937; border-bottom: 1px solid #374151; }
+    h1 { margin: 0; font-size: 22px; }
+    header p { margin: 5px 0 0; color: #9ca3af; font-size: 13px; }
+    #map { height: 52vh; min-height: 320px; width: 100%; background: #263244; }
+    .controls { padding: 15px; background: #1f2937; }
+    .toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 13px; }
+    label { display: block; color: #d1d5db; font-size: 14px; margin-bottom: 6px; }
+    select, input[type="date"], button {
+      width: 100%; min-height: 43px; border: 1px solid #4b5563; border-radius: 8px;
+      background: #374151; color: #fff; padding: 9px 11px; font-size: 15px;
+    }
+    input[type="range"] { width: 100%; accent-color: #3b82f6; }
+    .time-row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin: 5px 0 8px; }
+    #timeDisplay { font-size: 18px; font-weight: bold; color: #fbbf24; }
+    .buttons { display:flex; gap:10px; margin-top:12px; }
+    button { flex:1; border:0; font-size:16px; }
+    button:active { background:#4b5563; }
+    button:disabled { opacity:.45; }
+    #periodSummary { color:#cbd5e1; margin: 12px 0 0; font-size:14px; line-height:1.45; }
+    #incidentCount { margin-top:8px; color:#9ca3af; }
+    .legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; font-size:13px; }
+    .legend span { display:flex; align-items:center; gap:5px; }
+    .dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+    .notice { margin-top:12px; padding:9px 10px; border-radius:7px; background:#3b2f18; color:#fde68a; font-size:12px; line-height:1.4; }
+    .error { padding:12px; background:#7f1d1d; color:white; }
+    @media (min-width: 760px) { #map { height: 60vh; } .controls { padding:18px max(18px, calc((100vw - 900px)/2)); } }
+  </style>
 </head>
-
 <body>
-
 <header>
-    <h1>🗺️ EC Hot Map</h1>
-    <p>Elizabeth City, North Carolina | Incident Activity</p>
+  <h1>🗺️ EC Hot Map</h1>
+  <p>Elizabeth City, North Carolina | Incident Activity</p>
 </header>
 
-<div id="map"></div>
+<div id="map" aria-label="Incident activity map"></div>
 
-<div class="controls">
-
-    <label for="timeline">
-        Time: <span id="timeDisplay">12:00 AM</span>
-    </label>
-
-    <input
-        type="range"
-        id="timeline"
-        min="0"
-        max="23"
-        value="0"
-    />
-
-    <div class="buttons">
-        <button id="playButton">▶ Play</button>
-        <button id="resetButton">↺ Reset</button>
+<section class="controls">
+  <div class="toolbar">
+    <div>
+      <label for="viewMode">Time view</label>
+      <select id="viewMode">
+        <option value="day">Day</option>
+        <option value="month">Month</option>
+        <option value="year">Year</option>
+      </select>
     </div>
-
-    <div id="incidentCount">
-        Incidents displayed: 0
+    <div>
+      <label for="datePicker">Selected date</label>
+      <input id="datePicker" type="date" value="2026-12-03">
     </div>
+  </div>
 
-    <div class="legend">
-        <span><i class="dot" style="background:#ef4444"></i> Crime</span>
-        <span><i class="dot" style="background:#3b82f6"></i> Traffic</span>
-        <span><i class="dot" style="background:#f97316"></i> Fire</span>
-        <span><i class="dot" style="background:#a855f7"></i> Other</span>
-    </div>
+  <div class="time-row">
+    <label id="timelineLabel" for="timeline">Day timeline</label>
+    <span id="timeDisplay">12:00 AM</span>
+  </div>
+  <input type="range" id="timeline" min="0" max="23" value="0">
 
-</div>
+  <div class="buttons">
+    <button id="playButton" type="button">▶ Play</button>
+    <button id="resetButton" type="button">↺ Reset</button>
+  </div>
+
+  <div id="periodSummary">Loading incident data…</div>
+  <div id="incidentCount">Incidents displayed: 0</div>
+
+  <div class="legend">
+    <span><i class="dot" style="background:#ef4444"></i> Crime</span>
+    <span><i class="dot" style="background:#3b82f6"></i> Traffic</span>
+    <span><i class="dot" style="background:#f97316"></i> Fire</span>
+    <span><i class="dot" style="background:#a855f7"></i> Other</span>
+  </div>
+
+  <div class="notice">
+    Prototype data only: the sample incidents are fictional and are not real calls or reports.
+    Event time and report time are stored separately.
+  </div>
+</section>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
 <script>
+(() => {
+  const map = L.map('map').setView([36.3004, -76.2248], 13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
 
-    // Initialize map centered on Elizabeth City
+  const colors = {
+    crime: '#ef4444', traffic: '#3b82f6', fire: '#f97316', other: '#a855f7'
+  };
+  const $ = id => document.getElementById(id);
+  const datePicker = $('datePicker');
+  const viewMode = $('viewMode');
+  const timeline = $('timeline');
+  const timeDisplay = $('timeDisplay');
+  const timelineLabel = $('timelineLabel');
+  const playButton = $('playButton');
+  const resetButton = $('resetButton');
+  const periodSummary = $('periodSummary');
+  const incidentCount = $('incidentCount');
 
-    const map = L.map('map').setView([36.3004, -76.2248], 13);
+  let incidents = [];
+  let markers = [];
+  let currentHour = 0;
+  let playing = false;
+  let playInterval = null;
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
+  function parseLocalDate(iso) {
+    // Date-only values are treated as local calendar dates, avoiding UTC date shifts.
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  function dateKey(date) {
+    return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+  }
+  function eventDate(incident) {
+    const d = new Date(incident.event_time);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+  function formatHour(hour) {
+    const suffix = hour < 12 ? 'AM' : 'PM';
+    const h = hour % 12 || 12;
+    return `${h}:00 ${suffix}`;
+  }
+  function formatDate(iso) {
+    return parseLocalDate(iso).toLocaleDateString(undefined, {year:'numeric', month:'long', day:'numeric'});
+  }
+  function stopPlayback() {
+    if (playInterval) clearInterval(playInterval);
+    playInterval = null;
+    playing = false;
+    playButton.textContent = '▶ Play';
+  }
+  function selectedPeriod() {
+    const d = parseLocalDate(datePicker.value);
+    const mode = viewMode.value;
+    if (mode === 'day') {
+      const start = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const end = new Date(d.getFullYear(), d.getMonth(), d.getDate()+1);
+      return {start, end, label: formatDate(datePicker.value)};
+    }
+    if (mode === 'month') {
+      const start = new Date(d.getFullYear(), d.getMonth(), 1);
+      const end = new Date(d.getFullYear(), d.getMonth()+1, 1);
+      return {start, end, label: d.toLocaleDateString(undefined,{year:'numeric',month:'long'})};
+    }
+    const start = new Date(d.getFullYear(), 0, 1);
+    const end = new Date(d.getFullYear()+1, 0, 1);
+    return {start, end, label: String(d.getFullYear())};
+  }
+  function inSelectedPeriod(incident, period) {
+    const d = eventDate(incident);
+    return d && d >= period.start && d < period.end;
+  }
+  function clearMarkers() {
+    markers.forEach(marker => map.removeLayer(marker));
+    markers = [];
+  }
+  function addMarker(incident) {
+    const marker = L.circleMarker([incident.lat, incident.lng], {
+      radius: 8, fillColor: colors[incident.category] || colors.other,
+      color: '#fff', weight: 1, fillOpacity: 0.82
+    });
+    const event = eventDate(incident);
+    const eventText = event ? event.toLocaleString() : 'Unknown event time';
+    const reportText = incident.reported_time ? new Date(incident.reported_time).toLocaleString() : 'Not supplied';
+    const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    marker.bindPopup(
+      `<b>${safe((incident.category || 'other').toUpperCase())}</b><br>` +
+      `${safe(incident.description || 'No description')}<br>` +
+      `<small>Event: ${safe(eventText)}<br>Reported: ${safe(reportText)}<br>Source: ${safe(incident.source || 'Unspecified')}</small>`
+    );
+    marker.addTo(map);
+    markers.push(marker);
+  }
+  function updateMap() {
+    const period = selectedPeriod();
+    const inPeriod = incidents.filter(i => inSelectedPeriod(i, period));
+    let visible;
 
-
-    // Sample incidents for testing
-    // These are fictional locations and events
-
-    const incidents = [
-        {
-            time: 2,
-            lat: 36.3004,
-            lng: -76.2248,
-            category: "crime",
-            description: "Sample incident"
-        },
-        {
-            time: 5,
-            lat: 36.3070,
-            lng: -76.2300,
-            category: "traffic",
-            description: "Sample traffic incident"
-        },
-        {
-            time: 8,
-            lat: 36.2950,
-            lng: -76.2150,
-            category: "fire",
-            description: "Sample fire incident"
-        },
-        {
-            time: 11,
-            lat: 36.3100,
-            lng: -76.2100,
-            category: "crime",
-            description: "Sample incident"
-        },
-        {
-            time: 14,
-            lat: 36.2900,
-            lng: -76.2300,
-            category: "traffic",
-            description: "Sample traffic incident"
-        },
-        {
-            time: 17,
-            lat: 36.3050,
-            lng: -76.2200,
-            category: "other",
-            description: "Sample incident"
-        },
-        {
-            time: 20,
-            lat: 36.2980,
-            lng: -76.2400,
-            category: "fire",
-            description: "Sample fire incident"
-        },
-        {
-            time: 22,
-            lat: 36.3150,
-            lng: -76.2250,
-            category: "crime",
-            description: "Sample incident"
-        }
-    ];
-
-
-    // Category colors
-
-    const colors = {
-        crime: "#ef4444",
-        traffic: "#3b82f6",
-        fire: "#f97316",
-        other: "#a855f7"
-    };
-
-
-    // Map display elements
-
-    let markers = [];
-    let currentHour = 0;
-    let playing = false;
-    let playInterval;
-
-
-    // Convert hour to readable time
-
-    function formatTime(hour) {
-
-        if (hour === 0) return "12:00 AM";
-
-        if (hour < 12) return hour + ":00 AM";
-
-        if (hour === 12) return "12:00 PM";
-
-        return (hour - 12) + ":00 PM";
+    if (viewMode.value === 'day') {
+      visible = inPeriod.filter(i => eventDate(i).getHours() <= currentHour);
+      timeline.disabled = false;
+      timelineLabel.textContent = 'Day timeline';
+      timeDisplay.textContent = formatHour(currentHour);
+      playButton.disabled = false;
+    } else {
+      visible = inPeriod;
+      timeline.disabled = true;
+      timelineLabel.textContent = 'Hourly playback is available in Day view';
+      timeDisplay.textContent = viewMode.value === 'month' ? 'Month overview' : 'Year overview';
+      playButton.disabled = true;
     }
 
+    clearMarkers();
+    visible.forEach(addMarker);
 
-    // Update map based on selected time
-
-    function updateMap() {
-
-        // Remove old markers
-
-        markers.forEach(marker => map.removeLayer(marker));
-
-        markers = [];
-
-
-        // Display incidents that have occurred by selected hour
-
-        const visibleIncidents = incidents.filter(
-            incident => incident.time <= currentHour
-        );
-
-
-        // Create markers
-
-        visibleIncidents.forEach(incident => {
-
-            const marker = L.circleMarker(
-                [incident.lat, incident.lng],
-                {
-                    radius: 8,
-                    fillColor: colors[incident.category],
-                    color: "#ffffff",
-                    weight: 1,
-                    fillOpacity: 0.8
-                }
-            );
-
-            marker.bindPopup(
-                "<b>" + incident.category.toUpperCase() + "</b><br>" +
-                incident.description + "<br>" +
-                formatTime(incident.time)
-            );
-
-            marker.addTo(map);
-
-            markers.push(marker);
-
-        });
-
-
-        // Update interface
-
-        document.getElementById("timeDisplay").textContent =
-            formatTime(currentHour);
-
-        document.getElementById("incidentCount").textContent =
-            "Incidents displayed: " + visibleIncidents.length;
-
-    }
-
-
-    // Timeline slider
-
-    document.getElementById("timeline").addEventListener(
-        "input",
-        function() {
-
-            currentHour = Number(this.value);
-
-            updateMap();
-
-        }
-    );
-
-
-    // Playback
-
-    document.getElementById("playButton").addEventListener(
-        "click",
-        function() {
-
-            if (playing) {
-
-                clearInterval(playInterval);
-
-                playing = false;
-
-                this.textContent = "▶ Play";
-
-                return;
-
-            }
-
-
-            playing = true;
-
-            this.textContent = "⏸ Pause";
-
-
-            playInterval = setInterval(function() {
-
-                currentHour++;
-
-                if (currentHour > 23) {
-
-                    currentHour = 0;
-
-                }
-
-                document.getElementById("timeline").value =
-                    currentHour;
-
-                updateMap();
-
-            }, 1000);
-
-        }
-    );
-
-
-    // Reset timeline
-
-    document.getElementById("resetButton").addEventListener(
-        "click",
-        function() {
-
-            clearInterval(playInterval);
-
-            playing = false;
-
-            currentHour = 0;
-
-            document.getElementById("playButton").textContent =
-                "▶ Play";
-
-            document.getElementById("timeline").value = 0;
-
-            updateMap();
-
-        }
-    );
-
-
-    // Initial display
-
+    const categoryCounts = {crime:0, traffic:0, fire:0, other:0};
+    inPeriod.forEach(i => { const c = colors[i.category] ? i.category : 'other'; categoryCounts[c]++; });
+    periodSummary.textContent =
+      `${period.label}: ${inPeriod.length} incident record(s). ` +
+      `Crime ${categoryCounts.crime} · Traffic ${categoryCounts.traffic} · Fire ${categoryCounts.fire} · Other ${categoryCounts.other}.`;
+    incidentCount.textContent = `Incidents displayed: ${visible.length}`;
+  }
+  function resetDay() {
+    stopPlayback();
+    currentHour = 0;
+    timeline.value = '0';
     updateMap();
+  }
+  timeline.addEventListener('input', () => {
+    currentHour = Number(timeline.value);
+    updateMap();
+  });
+  viewMode.addEventListener('change', () => {
+    stopPlayback();
+    if (viewMode.value !== 'day') {
+      timeline.value = '23';
+      currentHour = 23;
+    } else {
+      currentHour = 0;
+      timeline.value = '0';
+    }
+    updateMap();
+  });
+  datePicker.addEventListener('change', () => resetDay());
+  playButton.addEventListener('click', () => {
+    if (playing) { stopPlayback(); return; }
+    if (currentHour >= 23) currentHour = -1;
+    playing = true;
+    playButton.textContent = '⏸ Pause';
+    playInterval = setInterval(() => {
+      currentHour++;
+      if (currentHour > 23) { stopPlayback(); currentHour = 23; }
+      timeline.value = String(currentHour);
+      updateMap();
+      if (currentHour === 23) stopPlayback();
+    }, 1000);
+  });
+  resetButton.addEventListener('click', resetDay);
 
+  fetch('./data/incidents.json')
+    .then(response => {
+      if (!response.ok) throw new Error(`Could not load incidents.json (${response.status})`);
+      return response.json();
+    })
+    .then(payload => {
+      incidents = Array.isArray(payload) ? payload : payload.incidents;
+      if (!Array.isArray(incidents)) throw new Error('Incident data must be an array or contain an incidents array.');
+      updateMap();
+    })
+    .catch(error => {
+      periodSummary.textContent = 'Incident data could not be loaded.';
+      incidentCount.textContent = error.message;
+      console.error(error);
+    });
+})();
 </script>
-
 </body>
-  </html>
+</html>
