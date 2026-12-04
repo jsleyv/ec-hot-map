@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "notice": "All records in this file are fictional demonstration data. They are not real incidents.",
+  "incidents": [
+    {
+      "id": "demo-001",
+      "event_time": "2026-12-03T02:00:00-05:00",
+      "reported_time": "2026-12-03T02:18:00-05:00",
+      "lat": 36.3004,
+      "lng": -76.2248,
+      "category": "crime",
+      "description": "Fictional sample incident",
+      "source": "Synthetic demo data",
+      "approximate_time": false
+    },
+    {
+      "id": "demo-002",
+      "event_time": "2026-12-03T05:00:00-05:00",
+      "reported_time": "2026-12-03T05:12:00-05:00",
+      "lat": 36.307,
+      "lng": -76.23,
+      "category": "traffic",
+      "description": "Fictional sample traffic incident",
+      "source": "Synthetic demo data",
+      "approximate_time": false
+    },
+    {
+      "id": "demo-003",
+      "event_time": "2026-12-03T08:00:00-05:00",
+      "reported_time": "2026-12-03T08:30:00-05:00",
+      "lat": 36.295,
+      "lng": -76.215,
+      "category": "fire",
+      "description": "Fictional sample fire incident",
+      "source": "Synthetic demo data",
+      "approximate_time": false
+    },
+    {
+      "id": "demo-004",
+      "event_time": "2026-12-03T11:00:00-05:00",
+      "reported_time": "2026-12-03T11:20:00-05:00",
+      "lat": 36.31,
+      "lng": -76.21,
+      "category": "crime",
+      "description": "Fictional sample incident",
+      "source": "Synthetic demo data",
+      "approximate_time": false
+    },
+    {
+      "id": "demo-005",
+      "event_time": "2026-12-03T14:00:00-05:00",
+      "reported_time": "2026-12-03T14:16:00-05:00",
+      "lat": 36.29,
+      "lng": -76.23,
+      "category": "traffic",
+      "description": "Fictional sample traffic incident",
+      "source": "Synthetic demo data",
+      "approximate_time": false
+    },
+    {
+      "id": "demo-006",
+      "event_time": "2026-12-03T17:00:00-05:00",
+      "reported_time": "2026-12-03T17:24:00-05:00",
+      "lat": 36.305,
+      "lng": -76.22,
+      "category": "other",
+      "description": "Fictional sample incident",
+      "source": "Synthetic demo data",
+      "approximate_time": false
+    },
+    {
+      "id": "demo-007",
+      "event_time": "2026-12-03T20:00:00-05:00",
+      "reported_time": "2026-12-03T20:11:00-05:00",
+      "lat": 36.298,
+      "lng": -76.24,
+      "category": "fire",
+      "description": "Fictional sample fire incident",
+      "source": "Synthetic demo data",
+      "approximate_time": false
+    },
+    {
+      "id": "demo-008",
+      "event_time": "2026-12-03T22:00:00-05:00",
+      "reported_time": "2026-12-03T22:19:00-05:00",
+      "lat": 36.315,
+      "lng": -76.225,
+      "category": "crime",
+      "description": "Fictional sample incident",
+      "source": "Synthetic demo data",
+      "approximate_time": false
+    },
+    {
+      "id": "demo-009",
+      "event_time": "2026-12-02T09:30:00-05:00",
+      "reported_time": "2026-12-02T10:05:00-05:00",
+      "lat": 36.302,
+      "lng": -76.218,
+      "category": "traffic",
+      "description": "Fictional prior-day sample",
+      "source": "Synthetic demo data",
+      "approximate_time": false
+    },
+    {
+      "id": "demo-010",
+      "event_time": "2026-11-18T16:15:00-05:00",
+      "reported_time": "2026-11-18T17:00:00-05:00",
+      "lat": 36.292,
+      "lng": -76.222,
+      "category": "fire",
+      "description": "Fictional November sample",
+      "source": "Synthetic demo data",
+      "approximate_time": false
+    },
+    {
+      "id": "demo-011",
+      "event_time": "2026-01-12T07:45:00-05:00",
+      "reported_time": "2026-01-12T08:10:00-05:00",
+      "lat": 36.312,
+      "lng": -76.235,
+      "category": "other",
+      "description": "Fictional January sample",
+      "source": "Synthetic demo data",
+      "approximate_time": false
+    }
+  ]
+}
