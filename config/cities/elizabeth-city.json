@@ -1,0 +1,25 @@
+{
+  "city_id": "elizabeth-city",
+  "city_name": "Elizabeth City",
+  "region": "Pasquotank County, North Carolina",
+  "country": "US",
+  "timezone": "America/New_York",
+  "center": {
+    "lat": 36.3004,
+    "lng": -76.2248
+  },
+  "bounds": {
+    "south": 36.2,
+    "west": -76.35,
+    "north": 36.4,
+    "east": -76.1
+  },
+  "categories": [
+    "crime",
+    "traffic",
+    "fire",
+    "other"
+  ],
+  "sources": [],
+  "notes": "No source endpoints are enabled yet. Add only verified public RSS/Atom feeds or supported public endpoints. Do not add private dispatch feeds."
+}

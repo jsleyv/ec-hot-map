@@ -1,215 +1,80 @@
-
 # EC Hot Map
 
-## Date-Aware Incident Map Prototype
+Multi-city-ready public-information activity map. The existing Cloudflare Worker
+frontend remains in `public/` and continues to read `public/data/incidents.json`.
 
-**Location:** Elizabeth City, North Carolina  
-**Status:** Working front-end prototype  
-**Hosting:** Cloudflare Workers  
-**Repository:** ec-hot-map
+## What this batch adds
 
-Live site: https://ec-hot-map.jsleyv.workers.dev
+- A shared Python collector for multiple city configurations.
+- Per-city configuration under `config/cities/`.
+- A respectful RSS/Atom reader for explicitly configured HTTPS public feeds.
+- A separate candidate review queue under `data/review/`.
+- Scheduled GitHub Actions workflow (every six hours) plus manual dispatch.
+- Failure isolation: one failed source does not stop other sources/cities.
 
----
+## Important: collection is not live yet
 
-## Project Overview
+The Elizabeth City config intentionally has an empty `sources` list. We have not
+verified a public RSS/Atom endpoint for the local sources yet. The first workflow
+run will therefore produce an empty review queue. This is intentional: do not
+invent feed URLs or collect from private dispatch systems.
 
-EC Hot Map is a map-based incident activity visualization project designed to display publicly reported incidents over time.
+The collector currently gathers candidate public reports, not verified
+incidents. It does not guess incident time or coordinates. Candidates require
+review and location/time verification before they can be published to the map.
 
-The goal is to collect publicly available incident information, organize it by location and timestamp, and display activity through an interactive map.
+## Add a verified feed
 
-The map will eventually support daily, monthly, and yearly views, including animated playback of historical activity.
-
-## Current Project Structure
-
-```text
-ec-hot-map/
-├── public/
-│   ├── index.html
-│   └── data/
-│       └── incidents.json
-├── wrangler.jsonc
-└── README.md
-```
-
-## Current Features
-
-- Leaflet interactive map
-- OpenStreetMap tiles
-- Elizabeth City map center
-- Incident category markers
-- Category color legend
-- Calendar date selection
-- Daily timeline with hourly playback
-- Monthly incident overview
-- Yearly incident overview
-- Incident count display
-- Incident detail popups
-- Separate incident JSON data file
-
-## Incident Data Structure
-
-Incident records are stored separately in:
-
-`public/data/incidents.json`
-
-Each incident should contain:
-
-| Field | Description |
-|---|---|
-| id | Unique incident identifier |
-| event_time | When the incident occurred |
-| reported_time | When the incident was reported |
-| lat | Latitude |
-| lng | Longitude |
-| category | Incident classification |
-| description | Incident description |
-| source | Original reporting source |
-| approximate_time | Whether the event time is approximate |
-
-### Timestamp distinction
-
-Two timestamps are important:
-
-- `event_time`: When the actual incident occurred.
-- `reported_time`: When the information became publicly available.
-
-These must remain separate to preserve historical accuracy.
-
-## Incident Categories
-
-Current categories:
-
-- Crime
-- Traffic
-- Fire
-- Other
-
-## Deployment
-
-The project uses Cloudflare Workers with Wrangler.
-
-Current deployment command:
-
-```bash
-npx wrangler deploy
-```
-
-Static assets are served from:
+Edit `config/cities/elizabeth-city.json` and add an entry to `sources`:
 
 ```json
-"assets": {
-  "directory": "./public"
+{
+  "source_id": "unique-short-id",
+  "name": "Readable source name",
+  "type": "rss",
+  "url": "https://official.example.gov/verified-feed.xml",
+  "enabled": true,
+  "trust": "official",
+  "default_category": "other",
+  "keywords": ["fire", "crash", "road closed", "police"],
+  "exclude_keywords": ["meeting", "job opening"]
 }
 ```
 
-No separate build command is currently required.
+The URL above is illustrative only. Use a real, verified public feed URL.
+Supported `trust` labels are descriptive; they do not automatically verify
+individual claims.
 
-## Development Roadmap
+To add another city, copy the config file, give it a unique `city_id`, and set
+its timezone, center, geographic bounds, and verified sources. The shared
+collector discovers every `config/cities/*.json` file automatically.
 
-### 1. Foundation
+## Review queue versus published map data
 
-- [x] Create GitHub repository
-- [x] Establish main branch
-- [x] Create initial map
-- [x] Configure Cloudflare Worker
-- [x] Deploy working website
-- [x] Separate website from incident data
+- `data/review/<city_id>.json` contains unverified candidate reports.
+- `public/data/incidents.json` remains the map's published dataset.
+- This collector does **not** publish candidates automatically. That separation
+  prevents unverified locations, timestamps, or duplicates from appearing on
+  the public map.
 
-### 2. Date-Aware Map
+A later batch will add human review/approval, geocoding, duplicate matching,
+and controlled publishing into the map dataset.
 
-- [x] Add calendar date selection
-- [x] Add day view
-- [x] Add month overview
-- [x] Add year overview
-- [x] Add event and report timestamps
-- [x] Add hourly playback
-- [ ] Add cross-date playback
-- [ ] Add historical date navigation
+## GitHub Actions
 
-### 3. Map Visualization
+After this batch is uploaded to the `main` branch:
+1. Open the repository's **Actions** tab.
+2. Select **Collect public incident candidates**.
+3. Choose **Run workflow** to test it manually.
+4. Scheduled runs will occur every six hours after GitHub Actions is enabled.
 
-- [x] Category markers
-- [x] Incident popups
-- [ ] Heatmap layer
-- [ ] Adjustable heat radius
-- [ ] Time-based marker fading
-- [ ] Rolling activity window
-- [ ] Category filters
-- [ ] Improved mobile controls
+The workflow commits only generated review data and the run summary.
 
-### 4. Data Architecture
+## Cloudflare Worker
 
-- [x] Separate JSON data file
-- [x] Establish timestamp fields
-- [x] Establish incident categories
-- [ ] Add duplicate detection
-- [ ] Add record validation
-- [ ] Handle missing timestamps
-- [ ] Handle approximate locations
-- [ ] Add source attribution and references
+Keep `wrangler.jsonc` as-is, with assets directory `./public`.
+The existing deployment remains:
 
-### 5. Automated Collection Engine
+`npx wrangler deploy`
 
-- [ ] Identify public agency feeds and news sources
-- [ ] Build Python collection script
-- [ ] Parse publicly available reports
-- [ ] Extract incident dates and times
-- [ ] Extract geographic locations
-- [ ] Geocode incident locations
-- [ ] Validate incoming records
-- [ ] Detect duplicate reports
-- [ ] Generate updated JSON data
-- [ ] Configure scheduled GitHub Actions
-- [ ] Test automatic updates
-
-### 6. Historical Analysis
-
-- [ ] Daily activity history
-- [ ] Monthly activity comparisons
-- [ ] Yearly activity comparisons
-- [ ] Historical playback
-- [ ] Activity trends
-- [ ] Time-based heatmap animation
-
-### 7. Reliability and Completion
-
-- [ ] Test mobile performance
-- [ ] Handle unavailable data sources
-- [ ] Document collection sources
-- [ ] Verify historical timestamps
-- [ ] Keep data aggregated and non-sensitive
-- [ ] Document project architecture
-
----
-
-## Next Development Milestone
-
-**Build the automated collection engine.**
-
-The date-aware map and separate data structure provide the foundation.
-
-The next major component will collect public information, process incident records, and update `incidents.json` automatically.
-
-## Architecture Principles
-
-The project has three primary responsibilities:
-
-1. **Collection engine:** Finds and processes public incident information.
-2. **Data layer:** Stores validated incident records and timestamps.
-3. **Map interface:** Displays incidents and lets users explore activity over time.
-
-Keeping these components separate will allow the project to grow without turning the map into one enormous application file.
-
-## Data Integrity Notice
-
-Current sample incidents are fictional demonstration records.
-
-They do not represent actual police, fire, traffic, or emergency calls.
-
-Future incident data should come from documented public sources. Approximate or unknown information should be labeled honestly.
-
----
-
-**EC Hot Map**  
-Elizabeth City, North Carolina
+This batch does not change the Worker architecture or frontend.
