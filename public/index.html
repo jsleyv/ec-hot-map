@@ -10,50 +10,129 @@
   <style>
     * { box-sizing: border-box; }
     body {
-      margin: 0; background: #111827; color: #f3f4f6;
+      margin: 0;
+      background: #111827;
+      color: #f3f4f6;
       font-family: Arial, sans-serif;
     }
     header {
-      padding: 16px; background: #1f2937;
+      padding: 16px;
+      background: #1f2937;
       border-bottom: 1px solid #374151;
     }
     h1 { margin: 0; font-size: 22px; }
-    header p { margin: 5px 0 0; color: #9ca3af; font-size: 13px; }
-    #map { height: 52vh; min-height: 320px; width: 100%; background: #263244; }
-    .controls { padding: 15px; background: #1f2937; }
+    header p {
+      margin: 5px 0 0;
+      color: #9ca3af;
+      font-size: 13px;
+    }
+    #map {
+      height: 52vh;
+      min-height: 320px;
+      width: 100%;
+      background: #263244;
+    }
+    .controls {
+      padding: 15px;
+      background: #1f2937;
+    }
     .toolbar {
-      display: grid; grid-template-columns: 1fr 1fr;
-      gap: 9px; margin-bottom: 13px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 13px;
     }
-    label { display: block; color: #d1d5db; font-size: 14px; margin-bottom: 6px; }
+    label {
+      display: block;
+      color: #d1d5db;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
     select, input[type="date"], button {
-      width: 100%; min-height: 43px; border: 1px solid #4b5563;
-      border-radius: 8px; background: #374151; color: #fff;
-      padding: 9px 11px; font-size: 15px;
+      width: 100%;
+      min-height: 43px;
+      border: 1px solid #4b5563;
+      border-radius: 8px;
+      background: #374151;
+      color: #fff;
+      padding: 9px 11px;
+      font-size: 15px;
     }
-    input[type="range"] { width: 100%; accent-color: #3b82f6; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #3b82f6;
+    }
     .time-row {
-      display: flex; justify-content: space-between;
-      align-items: center; gap: 10px; margin: 5px 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 5px 0 8px;
     }
-    #timeDisplay { font-size: 18px; font-weight: bold; color: #fbbf24; }
-    .buttons { display: flex; gap: 10px; margin-top: 12px; }
-    button { flex: 1; border: 0; font-size: 16px; }
+    #timeDisplay {
+      font-size: 18px;
+      font-weight: bold;
+      color: #fbbf24;
+    }
+    .buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    button {
+      flex: 1;
+      border: 0;
+      font-size: 16px;
+    }
     button:active { background: #4b5563; }
     button:disabled { opacity: .45; }
-    #periodSummary { color: #cbd5e1; margin: 12px 0 0; font-size: 14px; line-height: 1.45; }
-    #incidentCount { margin-top: 8px; color: #9ca3af; }
-    .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; font-size: 13px; }
-    .legend span { display: flex; align-items: center; gap: 5px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-    .notice {
-      margin-top: 12px; padding: 9px 10px; border-radius: 7px;
-      background: #3b2f18; color: #fde68a; font-size: 12px; line-height: 1.4;
+    #periodSummary {
+      color: #cbd5e1;
+      margin: 12px 0 0;
+      font-size: 14px;
+      line-height: 1.45;
     }
-    .error { padding: 12px; background: #7f1d1d; color: white; }
+    #incidentCount {
+      margin-top: 8px;
+      color: #9ca3af;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    .legend span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .notice {
+      margin-top: 12px;
+      padding: 9px 10px;
+      border-radius: 7px;
+      background: #3b2f18;
+      color: #fde68a;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .error {
+      padding: 12px;
+      background: #7f1d1d;
+      color: white;
+    }
     @media (min-width: 760px) {
       #map { height: 60vh; }
-      .controls { padding: 18px max(18px, calc((100vw - 900px)/2)); }
+      .controls {
+        padding: 18px max(18px, calc((100vw - 900px)/2));
+      }
     }
   </style>
 </head>
@@ -103,11 +182,12 @@
     <span><i class="dot" style="background:#3b82f6"></i> Traffic</span>
     <span><i class="dot" style="background:#f97316"></i> Fire</span>
     <span><i class="dot" style="background:#a855f7"></i> Other</span>
+    <span><i class="dot" style="background:#22d3ee"></i> Demo</span>
   </div>
 
   <div class="notice">
     Live database connection enabled.
-    Only non-test incident records are eligible for display.
+    TEST records are hidden. DEMO records are simulated and are not real incidents.
     Event time and report time are stored separately.
     Unverified records should not be interpreted as confirmed incidents.
   </div>
@@ -128,7 +208,8 @@
     crime: '#ef4444',
     traffic: '#3b82f6',
     fire: '#f97316',
-    other: '#a855f7'
+    other: '#a855f7',
+    demo: '#22d3ee'
   };
 
   const $ = id => document.getElementById(id);
@@ -143,7 +224,6 @@
   const periodSummary = $('periodSummary');
   const incidentCount = $('incidentCount');
 
-  // Default to today's local calendar date.
   function todayKey() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -242,11 +322,11 @@
     const marker = L.circleMarker(
       [incident.lat, incident.lng],
       {
-        radius: 8,
+        radius: incident.category === 'demo' ? 10 : 8,
         fillColor: colors[incident.category] || colors.other,
         color: '#fff',
         weight: 1,
-        fillOpacity: 0.82
+        fillOpacity: 0.9
       }
     );
 
@@ -263,8 +343,12 @@
       ? 'Verified'
       : 'Unverified';
 
+    const label = incident.category === 'demo'
+      ? 'DEMO ONLY · NOT A REAL INCIDENT'
+      : (incident.category_label || incident.category || 'other').toUpperCase();
+
     marker.bindPopup(
-      `<b>${escapeHTML((incident.category_label || incident.category || 'other').toUpperCase())}</b><br>` +
+      `<b>${escapeHTML(label)}</b><br>` +
       `${escapeHTML(incident.description || 'No description')}<br>` +
       `<small>Event: ${escapeHTML(eventText)}<br>` +
       `Reported: ${escapeHTML(reportText)}<br>` +
@@ -316,7 +400,8 @@
       crime: 0,
       traffic: 0,
       fire: 0,
-      other: 0
+      other: 0,
+      demo: 0
     };
 
     inPeriod.forEach(i => {
@@ -325,11 +410,12 @@
     });
 
     periodSummary.textContent =
-      `${period.label}: ${inPeriod.length} incident record(s). ` +
+      `${period.label}: ${inPeriod.length} record(s). ` +
       `Crime ${categoryCounts.crime} · ` +
       `Traffic ${categoryCounts.traffic} · ` +
       `Fire ${categoryCounts.fire} · ` +
-      `Other ${categoryCounts.other}.`;
+      `Other ${categoryCounts.other} · ` +
+      `Demo ${categoryCounts.demo}.`;
 
     incidentCount.textContent =
       `Incidents displayed: ${visible.length}`;
@@ -392,14 +478,16 @@
 
   resetButton.addEventListener('click', resetDay);
 
-  // Convert D1 records into the format used by the map.
   function normalizeIncident(row) {
     const originalCategory = String(row.category || 'other');
     const category = originalCategory.toLowerCase().trim();
 
     let group = 'other';
 
-    if ([
+    if (category === 'demo') {
+      group = 'demo';
+
+    } else if ([
       'crime', 'police', 'arrest', 'assault',
       'theft', 'robbery', 'burglary'
     ].includes(category)) {
@@ -432,7 +520,6 @@
     };
   }
 
-  // Load live incidents from Cloudflare D1 through the Worker.
   async function loadIncidents() {
     periodSummary.textContent = 'Connecting to incident database…';
 
@@ -455,7 +542,6 @@
         throw new Error('Incident API did not return an array.');
       }
 
-      // Remove test records and invalid coordinates.
       incidents = payload
         .filter(row =>
           String(row.status || '').toLowerCase() !== 'test' &&
@@ -469,7 +555,7 @@
       updateMap();
 
       console.log(
-        `EC Hot Map loaded ${incidents.length} database incident(s).`
+        `EC Hot Map loaded ${incidents.length} database record(s).`
       );
 
     } catch (error) {
