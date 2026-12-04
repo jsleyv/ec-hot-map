@@ -10,16 +10,31 @@ permissions:
 jobs:
   install:
     runs-on: ubuntu-latest
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Unpack batch over existing project files
+
+      - name: Verify batch ZIP
         run: |
           test -f ec-hot-map-multicity-collector-batch.zip
+          echo "Batch ZIP found."
+
+      - name: Extract batch
+        run: |
           mkdir -p /tmp/ec-hot-map-batch
-          unzip -q ec-hot-map-multicity-collector-batch.zip -d /tmp/ec-hot-map-batch
+          unzip -q ec-hot-map-multicity-collector-batch.zip \
+            -d /tmp/ec-hot-map-batch
+
+      - name: Exclude GitHub workflow
+        run: |
+          rm -f /tmp/ec-hot-map-batch/.github/workflows/collect.yml
+
+      - name: Install collector files
+        run: |
           cp -a /tmp/ec-hot-map-batch/. .
           rm ec-hot-map-multicity-collector-batch.zip
+
       - name: Commit installed batch
         run: |
           git config user.name "github-actions[bot]"
