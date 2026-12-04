@@ -1,8 +1,18 @@
+
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ec-hot-map",
+  "main": "src/index.js",
   "compatibility_date": "2026-11-30",
   "assets": {
-    "directory": "./public"
-  }
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ec-hot-map-db",
+      "database_id": "6a1dab64-d4cc-47bc-a0bd-533b67738dc8"
+    }
+  ]
 }
