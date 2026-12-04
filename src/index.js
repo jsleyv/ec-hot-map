@@ -12,7 +12,7 @@ export default {
       });
     }
 
-    // Temporary database diagnostic
+    // Incident API
     if (url.pathname === "/api/incidents") {
       if (!env.DB) {
         return Response.json(
@@ -24,16 +24,15 @@ export default {
       try {
         const incidents = await env.DB
           .prepare(
-            "SELECT id, city, state, category, description, latitude, longitude, occurred_at, status FROM incidents ORDER BY id"
+            "SELECT * FROM incidents ORDER BY occurred_at DESC"
           )
           .all();
 
-        return Response.json({
-          database: "ec-hot-map-db",
-          rowCount: incidents.results.length,
-          rows: incidents.results
+        return Response.json(incidents.results, {
+          headers: {
+            "Cache-Control": "no-store"
+          }
         });
-
       } catch (error) {
         return Response.json(
           { error: error.message },
