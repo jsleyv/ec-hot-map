@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,36 +9,56 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; background: #111827; color: #f3f4f6; font-family: Arial, sans-serif; }
-    header { padding: 16px; background: #1f2937; border-bottom: 1px solid #374151; }
+    body {
+      margin: 0; background: #111827; color: #f3f4f6;
+      font-family: Arial, sans-serif;
+    }
+    header {
+      padding: 16px; background: #1f2937;
+      border-bottom: 1px solid #374151;
+    }
     h1 { margin: 0; font-size: 22px; }
     header p { margin: 5px 0 0; color: #9ca3af; font-size: 13px; }
     #map { height: 52vh; min-height: 320px; width: 100%; background: #263244; }
     .controls { padding: 15px; background: #1f2937; }
-    .toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 13px; }
+    .toolbar {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 9px; margin-bottom: 13px;
+    }
     label { display: block; color: #d1d5db; font-size: 14px; margin-bottom: 6px; }
     select, input[type="date"], button {
-      width: 100%; min-height: 43px; border: 1px solid #4b5563; border-radius: 8px;
-      background: #374151; color: #fff; padding: 9px 11px; font-size: 15px;
+      width: 100%; min-height: 43px; border: 1px solid #4b5563;
+      border-radius: 8px; background: #374151; color: #fff;
+      padding: 9px 11px; font-size: 15px;
     }
     input[type="range"] { width: 100%; accent-color: #3b82f6; }
-    .time-row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin: 5px 0 8px; }
+    .time-row {
+      display: flex; justify-content: space-between;
+      align-items: center; gap: 10px; margin: 5px 0 8px;
+    }
     #timeDisplay { font-size: 18px; font-weight: bold; color: #fbbf24; }
-    .buttons { display:flex; gap:10px; margin-top:12px; }
-    button { flex:1; border:0; font-size:16px; }
-    button:active { background:#4b5563; }
-    button:disabled { opacity:.45; }
-    #periodSummary { color:#cbd5e1; margin: 12px 0 0; font-size:14px; line-height:1.45; }
-    #incidentCount { margin-top:8px; color:#9ca3af; }
-    .legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; font-size:13px; }
-    .legend span { display:flex; align-items:center; gap:5px; }
-    .dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
-    .notice { margin-top:12px; padding:9px 10px; border-radius:7px; background:#3b2f18; color:#fde68a; font-size:12px; line-height:1.4; }
-    .error { padding:12px; background:#7f1d1d; color:white; }
-    @media (min-width: 760px) { #map { height: 60vh; } .controls { padding:18px max(18px, calc((100vw - 900px)/2)); } }
+    .buttons { display: flex; gap: 10px; margin-top: 12px; }
+    button { flex: 1; border: 0; font-size: 16px; }
+    button:active { background: #4b5563; }
+    button:disabled { opacity: .45; }
+    #periodSummary { color: #cbd5e1; margin: 12px 0 0; font-size: 14px; line-height: 1.45; }
+    #incidentCount { margin-top: 8px; color: #9ca3af; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; font-size: 13px; }
+    .legend span { display: flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .notice {
+      margin-top: 12px; padding: 9px 10px; border-radius: 7px;
+      background: #3b2f18; color: #fde68a; font-size: 12px; line-height: 1.4;
+    }
+    .error { padding: 12px; background: #7f1d1d; color: white; }
+    @media (min-width: 760px) {
+      #map { height: 60vh; }
+      .controls { padding: 18px max(18px, calc((100vw - 900px)/2)); }
+    }
   </style>
 </head>
 <body>
+
 <header>
   <h1>🗺️ EC Hot Map</h1>
   <p>Elizabeth City, North Carolina | Incident Activity</p>
@@ -46,6 +67,7 @@
 <div id="map" aria-label="Incident activity map"></div>
 
 <section class="controls">
+
   <div class="toolbar">
     <div>
       <label for="viewMode">Time view</label>
@@ -57,7 +79,7 @@
     </div>
     <div>
       <label for="datePicker">Selected date</label>
-      <input id="datePicker" type="date" value="2026-12-03">
+      <input id="datePicker" type="date">
     </div>
   </div>
 
@@ -65,6 +87,7 @@
     <label id="timelineLabel" for="timeline">Day timeline</label>
     <span id="timeDisplay">12:00 AM</span>
   </div>
+
   <input type="range" id="timeline" min="0" max="23" value="0">
 
   <div class="buttons">
@@ -72,7 +95,7 @@
     <button id="resetButton" type="button">↺ Reset</button>
   </div>
 
-  <div id="periodSummary">Loading incident data…</div>
+  <div id="periodSummary">Connecting to incident database…</div>
   <div id="incidentCount">Incidents displayed: 0</div>
 
   <div class="legend">
@@ -83,23 +106,33 @@
   </div>
 
   <div class="notice">
-    Prototype data only: the sample incidents are fictional and are not real calls or reports.
+    Live database connection enabled.
+    Only non-test incident records are eligible for display.
     Event time and report time are stored separately.
+    Unverified records should not be interpreted as confirmed incidents.
   </div>
+
 </section>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <script>
 (() => {
   const map = L.map('map').setView([36.3004, -76.2248], 13);
+
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors'
   }).addTo(map);
 
   const colors = {
-    crime: '#ef4444', traffic: '#3b82f6', fire: '#f97316', other: '#a855f7'
+    crime: '#ef4444',
+    traffic: '#3b82f6',
+    fire: '#f97316',
+    other: '#a855f7'
   };
+
   const $ = id => document.getElementById(id);
+
   const datePicker = $('datePicker');
   const viewMode = $('viewMode');
   const timeline = $('timeline');
@@ -110,6 +143,14 @@
   const periodSummary = $('periodSummary');
   const incidentCount = $('incidentCount');
 
+  // Default to today's local calendar date.
+  function todayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  datePicker.value = todayKey();
+
   let incidents = [];
   let markers = [];
   let currentHour = 0;
@@ -117,114 +158,198 @@
   let playInterval = null;
 
   function parseLocalDate(iso) {
-    // Date-only values are treated as local calendar dates, avoiding UTC date shifts.
     const [y, m, d] = iso.split('-').map(Number);
     return new Date(y, m - 1, d);
   }
-  function dateKey(date) {
-    return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
-  }
+
   function eventDate(incident) {
     const d = new Date(incident.event_time);
     return Number.isNaN(d.getTime()) ? null : d;
   }
+
   function formatHour(hour) {
     const suffix = hour < 12 ? 'AM' : 'PM';
     const h = hour % 12 || 12;
     return `${h}:00 ${suffix}`;
   }
+
   function formatDate(iso) {
-    return parseLocalDate(iso).toLocaleDateString(undefined, {year:'numeric', month:'long', day:'numeric'});
+    return parseLocalDate(iso).toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
   }
+
   function stopPlayback() {
     if (playInterval) clearInterval(playInterval);
     playInterval = null;
     playing = false;
     playButton.textContent = '▶ Play';
   }
+
   function selectedPeriod() {
     const d = parseLocalDate(datePicker.value);
     const mode = viewMode.value;
+
     if (mode === 'day') {
-      const start = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      const end = new Date(d.getFullYear(), d.getMonth(), d.getDate()+1);
-      return {start, end, label: formatDate(datePicker.value)};
+      return {
+        start: new Date(d.getFullYear(), d.getMonth(), d.getDate()),
+        end: new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1),
+        label: formatDate(datePicker.value)
+      };
     }
+
     if (mode === 'month') {
-      const start = new Date(d.getFullYear(), d.getMonth(), 1);
-      const end = new Date(d.getFullYear(), d.getMonth()+1, 1);
-      return {start, end, label: d.toLocaleDateString(undefined,{year:'numeric',month:'long'})};
+      return {
+        start: new Date(d.getFullYear(), d.getMonth(), 1),
+        end: new Date(d.getFullYear(), d.getMonth() + 1, 1),
+        label: d.toLocaleDateString(undefined, {
+          year: 'numeric',
+          month: 'long'
+        })
+      };
     }
-    const start = new Date(d.getFullYear(), 0, 1);
-    const end = new Date(d.getFullYear()+1, 0, 1);
-    return {start, end, label: String(d.getFullYear())};
+
+    return {
+      start: new Date(d.getFullYear(), 0, 1),
+      end: new Date(d.getFullYear() + 1, 0, 1),
+      label: String(d.getFullYear())
+    };
   }
+
   function inSelectedPeriod(incident, period) {
     const d = eventDate(incident);
     return d && d >= period.start && d < period.end;
   }
+
   function clearMarkers() {
     markers.forEach(marker => map.removeLayer(marker));
     markers = [];
   }
+
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[c]);
+  }
+
   function addMarker(incident) {
-    const marker = L.circleMarker([incident.lat, incident.lng], {
-      radius: 8, fillColor: colors[incident.category] || colors.other,
-      color: '#fff', weight: 1, fillOpacity: 0.82
-    });
-    const event = eventDate(incident);
-    const eventText = event ? event.toLocaleString() : 'Unknown event time';
-    const reportText = incident.reported_time ? new Date(incident.reported_time).toLocaleString() : 'Not supplied';
-    const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    marker.bindPopup(
-      `<b>${safe((incident.category || 'other').toUpperCase())}</b><br>` +
-      `${safe(incident.description || 'No description')}<br>` +
-      `<small>Event: ${safe(eventText)}<br>Reported: ${safe(reportText)}<br>Source: ${safe(incident.source || 'Unspecified')}</small>`
+    const marker = L.circleMarker(
+      [incident.lat, incident.lng],
+      {
+        radius: 8,
+        fillColor: colors[incident.category] || colors.other,
+        color: '#fff',
+        weight: 1,
+        fillOpacity: 0.82
+      }
     );
+
+    const event = eventDate(incident);
+    const eventText = event
+      ? event.toLocaleString()
+      : 'Unknown event time';
+
+    const reportText = incident.reported_time
+      ? new Date(incident.reported_time).toLocaleString()
+      : 'Not supplied';
+
+    const verificationText = incident.verified
+      ? 'Verified'
+      : 'Unverified';
+
+    marker.bindPopup(
+      `<b>${escapeHTML((incident.category_label || incident.category || 'other').toUpperCase())}</b><br>` +
+      `${escapeHTML(incident.description || 'No description')}<br>` +
+      `<small>Event: ${escapeHTML(eventText)}<br>` +
+      `Reported: ${escapeHTML(reportText)}<br>` +
+      `Source: ${escapeHTML(incident.source || 'Unspecified')}<br>` +
+      `Status: ${escapeHTML(verificationText)}</small>`
+    );
+
     marker.addTo(map);
     markers.push(marker);
   }
+
   function updateMap() {
     const period = selectedPeriod();
-    const inPeriod = incidents.filter(i => inSelectedPeriod(i, period));
+
+    const inPeriod = incidents.filter(i =>
+      inSelectedPeriod(i, period)
+    );
+
     let visible;
 
     if (viewMode.value === 'day') {
-      visible = inPeriod.filter(i => eventDate(i).getHours() <= currentHour);
+      visible = inPeriod.filter(i =>
+        eventDate(i).getHours() <= currentHour
+      );
+
       timeline.disabled = false;
       timelineLabel.textContent = 'Day timeline';
       timeDisplay.textContent = formatHour(currentHour);
       playButton.disabled = false;
+
     } else {
       visible = inPeriod;
       timeline.disabled = true;
-      timelineLabel.textContent = 'Hourly playback is available in Day view';
-      timeDisplay.textContent = viewMode.value === 'month' ? 'Month overview' : 'Year overview';
+      timelineLabel.textContent =
+        'Hourly playback is available in Day view';
+
+      timeDisplay.textContent =
+        viewMode.value === 'month'
+          ? 'Month overview'
+          : 'Year overview';
+
       playButton.disabled = true;
     }
 
     clearMarkers();
     visible.forEach(addMarker);
 
-    const categoryCounts = {crime:0, traffic:0, fire:0, other:0};
-    inPeriod.forEach(i => { const c = colors[i.category] ? i.category : 'other'; categoryCounts[c]++; });
+    const categoryCounts = {
+      crime: 0,
+      traffic: 0,
+      fire: 0,
+      other: 0
+    };
+
+    inPeriod.forEach(i => {
+      const c = colors[i.category] ? i.category : 'other';
+      categoryCounts[c]++;
+    });
+
     periodSummary.textContent =
       `${period.label}: ${inPeriod.length} incident record(s). ` +
-      `Crime ${categoryCounts.crime} · Traffic ${categoryCounts.traffic} · Fire ${categoryCounts.fire} · Other ${categoryCounts.other}.`;
-    incidentCount.textContent = `Incidents displayed: ${visible.length}`;
+      `Crime ${categoryCounts.crime} · ` +
+      `Traffic ${categoryCounts.traffic} · ` +
+      `Fire ${categoryCounts.fire} · ` +
+      `Other ${categoryCounts.other}.`;
+
+    incidentCount.textContent =
+      `Incidents displayed: ${visible.length}`;
   }
+
   function resetDay() {
     stopPlayback();
     currentHour = 0;
     timeline.value = '0';
     updateMap();
   }
+
   timeline.addEventListener('input', () => {
     currentHour = Number(timeline.value);
     updateMap();
   });
+
   viewMode.addEventListener('change', () => {
     stopPlayback();
+
     if (viewMode.value !== 'day') {
       timeline.value = '23';
       currentHour = 23;
@@ -232,40 +357,135 @@
       currentHour = 0;
       timeline.value = '0';
     }
+
     updateMap();
   });
-  datePicker.addEventListener('change', () => resetDay());
+
+  datePicker.addEventListener('change', resetDay);
+
   playButton.addEventListener('click', () => {
-    if (playing) { stopPlayback(); return; }
+    if (playing) {
+      stopPlayback();
+      return;
+    }
+
     if (currentHour >= 23) currentHour = -1;
+
     playing = true;
     playButton.textContent = '⏸ Pause';
+
     playInterval = setInterval(() => {
       currentHour++;
-      if (currentHour > 23) { stopPlayback(); currentHour = 23; }
+
+      if (currentHour > 23) {
+        stopPlayback();
+        currentHour = 23;
+      }
+
       timeline.value = String(currentHour);
       updateMap();
+
       if (currentHour === 23) stopPlayback();
+
     }, 1000);
   });
+
   resetButton.addEventListener('click', resetDay);
 
-  fetch('./data/incidents.json')
-    .then(response => {
-      if (!response.ok) throw new Error(`Could not load incidents.json (${response.status})`);
-      return response.json();
-    })
-    .then(payload => {
-      incidents = Array.isArray(payload) ? payload : payload.incidents;
-      if (!Array.isArray(incidents)) throw new Error('Incident data must be an array or contain an incidents array.');
+  // Convert D1 records into the format used by the map.
+  function normalizeIncident(row) {
+    const originalCategory = String(row.category || 'other');
+    const category = originalCategory.toLowerCase().trim();
+
+    let group = 'other';
+
+    if ([
+      'crime', 'police', 'arrest', 'assault',
+      'theft', 'robbery', 'burglary'
+    ].includes(category)) {
+      group = 'crime';
+
+    } else if ([
+      'traffic', 'crash', 'collision', 'vehicle'
+    ].includes(category)) {
+      group = 'traffic';
+
+    } else if ([
+      'fire', 'structure fire', 'brush fire'
+    ].includes(category)) {
+      group = 'fire';
+    }
+
+    return {
+      id: row.id,
+      city: row.city,
+      state: row.state,
+      category: group,
+      category_label: originalCategory,
+      description: row.description,
+      lat: Number(row.latitude),
+      lng: Number(row.longitude),
+      event_time: row.occurred_at,
+      reported_time: row.reported_at,
+      source: row.source,
+      verified: Number(row.verified) === 1
+    };
+  }
+
+  // Load live incidents from Cloudflare D1 through the Worker.
+  async function loadIncidents() {
+    periodSummary.textContent = 'Connecting to incident database…';
+
+    try {
+      const response = await fetch('/api/incidents', {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json'
+        },
+        cache: 'no-store'
+      });
+
+      if (!response.ok) {
+        throw new Error(`Database API returned HTTP ${response.status}`);
+      }
+
+      const payload = await response.json();
+
+      if (!Array.isArray(payload)) {
+        throw new Error('Incident API did not return an array.');
+      }
+
+      // Remove test records and invalid coordinates.
+      incidents = payload
+        .filter(row =>
+          String(row.status || '').toLowerCase() !== 'test' &&
+          String(row.category || '').toUpperCase() !== 'TEST' &&
+          Number.isFinite(Number(row.latitude)) &&
+          Number.isFinite(Number(row.longitude)) &&
+          row.occurred_at
+        )
+        .map(normalizeIncident);
+
       updateMap();
-    })
-    .catch(error => {
-      periodSummary.textContent = 'Incident data could not be loaded.';
+
+      console.log(
+        `EC Hot Map loaded ${incidents.length} database incident(s).`
+      );
+
+    } catch (error) {
+      periodSummary.textContent =
+        'Could not connect to the incident database.';
+
       incidentCount.textContent = error.message;
-      console.error(error);
-    });
+
+      console.error('EC Hot Map database error:', error);
+    }
+  }
+
+  loadIncidents();
+
 })();
 </script>
+
 </body>
 </html>
