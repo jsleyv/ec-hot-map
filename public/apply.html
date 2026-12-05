@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Contributor Application | EC Hot Map</title>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      min-height: 100vh;
+      background: #101827;
+      color: #e8eef8;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      width: 100%;
+      max-width: 620px;
+      margin: 30px auto;
+      padding: 28px;
+      background: #192638;
+      border: 1px solid #30435c;
+      border-radius: 14px;
+    }
+
+    h1 { margin-top: 0; font-size: 28px; }
+    p { color: #bdc9da; line-height: 1.55; }
+
+    label {
+      display: block;
+      margin: 18px 0 7px;
+      font-weight: bold;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #435873;
+      border-radius: 7px;
+      background: #101827;
+      color: white;
+      font-size: 16px;
+    }
+
+    textarea { min-height: 110px; resize: vertical; }
+
+    button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      border: 0;
+      border-radius: 7px;
+      background: #22c1b5;
+      color: #071b25;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    .note {
+      margin-top: 18px;
+      padding: 12px;
+      background: #22364b;
+      border-radius: 7px;
+      font-size: 14px;
+    }
+
+    #message {
+      display: none;
+      margin-top: 18px;
+      padding: 13px;
+      border-radius: 7px;
+      line-height: 1.5;
+    }
+
+    .success { display: block !important; background: #164b3a; }
+    .error { display: block !important; background: #642d35; }
+
+    .turnstile {
+      margin-top: 20px;
+      overflow: hidden;
+    }
+
+    .trap {
+      position: absolute;
+      left: -10000px;
+      opacity: 0;
+    }
+
+    a { color: #5de1d5; }
+  </style>
+</head>
+
+<body>
+<main>
+  <h1>Become an EC Hot Map Contributor</h1>
+
+  <p>
+    EC Hot Map accepts applications from journalists, news organizations,
+    public information sources, and qualified community contributors.
+  </p>
+
+  <p>
+    Every application is reviewed. Approval is not automatic.
+    Approved contributors submit reports for review before anything
+    appears on the public map.
+  </p>
+
+  <form id="applicationForm">
+    <label for="full_name">Full name *</label>
+    <input id="full_name" name="full_name" maxlength="120" required>
+
+    <label for="email">Email address *</label>
+    <input id="email" name="email" type="email" maxlength="254" required>
+
+    <label for="organization">Organization or news outlet</label>
+    <input id="organization" name="organization" maxlength="160">
+
+    <label for="position">Your position or role</label>
+    <input id="position" name="position" maxlength="120">
+
+    <label for="website_url">Organization website</label>
+    <input id="website_url" name="website_url" type="url"
+      placeholder="https://example.com">
+
+    <label for="reason">Why are you requesting contributor access?</label>
+    <textarea id="reason" name="reason" maxlength="2000"
+      placeholder="Tell us about your reporting or information source."></textarea>
+
+    <div class="trap" aria-hidden="true">
+      <label for="company_website">Leave this field empty</label>
+      <input id="company_website" name="company_website" tabindex="-1"
+        autocomplete="off">
+    </div>
+
+    <div class="turnstile">
+      <div class="cf-turnstile"
+        data-sitekey="0x4AAAAAAGgc39sy9Ia0aZus"
+        data-theme="dark">
+      </div>
+    </div>
+
+    <button id="submitButton" type="submit">
+      Submit Contributor Application
+    </button>
+  </form>
+
+  <div id="message" role="status" aria-live="polite"></div>
+
+  <div class="note">
+    <strong>Review policy:</strong> Applications are reviewed individually.
+    False information, impersonation, spam, and deliberate abuse can result
+    in rejection or loss of contributor privileges.
+  </div>
+
+  <p><a href="/">Return to EC Hot Map</a></p>
+</main>
+
+<script>
+const form = document.getElementById("applicationForm");
+const button = document.getElementById("submitButton");
+const message = document.getElementById("message");
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  message.className = "";
+  message.style.display = "none";
+
+  const token = document.querySelector(
+    '[name="cf-turnstile-response"]'
+  )?.value;
+
+  if (!token) {
+    message.textContent = "Please complete the security verification.";
+    message.className = "error";
+    return;
+  }
+
+  const data = {
+    full_name: form.full_name.value.trim(),
+    email: form.email.value.trim(),
+    organization: form.organization.value.trim(),
+    position: form.position.value.trim(),
+    website_url: form.website_url.value.trim(),
+    reason: form.reason.value.trim(),
+    company_website: form.company_website.value,
+    turnstile_token: token
+  };
+
+  button.disabled = true;
+  button.textContent = "Submitting...";
+
+  try {
+    const response = await fetch("/api/applications", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Application could not be submitted.");
+    }
+
+    message.textContent =
+      "Application received! Your request is now awaiting review.";
+    message.className = "success";
+
+    form.reset();
+
+    if (window.turnstile) {
+      window.turnstile.reset();
+    }
+  } catch (error) {
+    message.textContent = error.message;
+    message.className = "error";
+
+    if (window.turnstile) {
+      window.turnstile.reset();
+    }
+  } finally {
+    button.disabled = false;
+    button.textContent = "Submit Contributor Application";
+  }
+});
+</script>
+</body>
+</html>
