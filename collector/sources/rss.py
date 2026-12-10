@@ -1,3 +1,4 @@
+
 """Small RSS/Atom reader. Only reads explicitly configured public feeds."""
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ USER_AGENT = "ECHotMapCollector/1.0 (+public-interest project; respectful feed r
 
 def clean_text(value: Any) -> str:
     text = unescape(re.sub(r"<[^>]+>", " ", str(value or "")))
-    return re.sub(r"\\s+", " ", text).strip()
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def parse_time(entry: Any) -> str | None:
@@ -31,6 +32,7 @@ def parse_time(entry: Any) -> str | None:
                 return dt.astimezone(timezone.utc).isoformat()
             except (TypeError, ValueError, OverflowError):
                 pass
+
     for key in ("published_parsed", "updated_parsed"):
         value = entry.get(key)
         if value:
@@ -39,6 +41,7 @@ def parse_time(entry: Any) -> str | None:
                 return dt.isoformat()
             except (TypeError, ValueError):
                 pass
+
     return None
 
 
@@ -50,28 +53,49 @@ def stable_id(source_id: str, url: str, title: str) -> str:
 def read_feed(source: dict[str, Any], timeout: int = 20) -> list[dict[str, Any]]:
     url = source.get("url", "")
     parsed = urlparse(url)
+
     if parsed.scheme != "https" or not parsed.netloc:
-        raise ValueError(f"Source {source.get('source_id')} must use a valid HTTPS URL")
-    response = requests.get(url, timeout=timeout, headers={"User-Agent": USER_AGENT})
+        raise ValueError(
+            f"Source {source.get('source_id')} must use a valid HTTPS URL"
+        )
+
+    response = requests.get(
+        url,
+        timeout=timeout,
+        headers={"User-Agent": USER_AGENT}
+    )
     response.raise_for_status()
+
     feed = feedparser.parse(response.content)
+
     if feed.bozo and not feed.entries:
         raise ValueError(f"Could not parse feed: {source.get('name')}")
+
     records = []
     keywords = [k.lower() for k in source.get("keywords", [])]
     excludes = [k.lower() for k in source.get("exclude_keywords", [])]
+
     for entry in feed.entries:
         title = clean_text(entry.get("title"))
-        summary = clean_text(entry.get("summary") or entry.get("description"))
+        summary = clean_text(
+            entry.get("summary") or entry.get("description")
+        )
         content = f"{title} {summary}".strip()
         lower = content.lower()
-        if not content or (keywords and not any(k in lower for k in keywords)):
+
+        if not content or (
+            keywords and not any(k in lower for k in keywords)
+        ):
             continue
+
         if any(k in lower for k in excludes):
             continue
+
         link = str(entry.get("link") or "").strip()
+
         if not link.startswith("https://"):
             continue
+
         records.append({
             "id": stable_id(source["source_id"], link, title),
             "city_id": source.get("_city_id"),
@@ -89,4 +113,5 @@ def read_feed(source: dict[str, Any], timeout: int = 20) -> list[dict[str, Any]]
             "approximate_time": True,
             "needs_review": True
         })
+
     return records
